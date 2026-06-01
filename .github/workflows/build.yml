@@ -1,0 +1,28 @@
+name: Build Orange TV APK
+on: [push]
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Extraire le ZIP
+        run: unzip OrangeTVBrowser_sources.zip
+
+      - name: Build APK avec GeckoView
+        run: |
+          cd tv-bro
+          chmod +x gradlew
+          ./gradlew :app:assembleGenericGeckoIncludedDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrangeTV-Browser-APK
+          path: tv-bro/app/build/outputs/apk/genericGeckoIncluded/debug/*.apk
